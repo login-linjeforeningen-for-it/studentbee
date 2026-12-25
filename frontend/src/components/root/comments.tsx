@@ -26,8 +26,6 @@ export default function Comments({ comments, courseId, cardId }: CommentsProps) 
         setClientComments(comments)
     }, [comments])
 
-    console.log(comments)
-
     async function sendComment() {
         if (!content.length) {
             return
@@ -91,44 +89,38 @@ export default function Comments({ comments, courseId, cardId }: CommentsProps) 
     }
 
     return (
-        <div className='w-full h-full bg-login-900 absolute left-0 top-[100vh] grid grid-cols-10 p-8'>
-            {/* not sure what to use this space for */}
-            <div className='col-span-2' />
-            <div className='w-full col-span-6 overflow-auto noscroll px-1'>
-                <h1 className='text-xl mb-2'>Comments ({comments.length})</h1>
-                <div className='w-full'>
-                    {clientComments.map((comment) => (
-                        <Comment
-                            key={comment.id}
-                            comment={comment}
-                            vote={vote}
-                            parent={parent}
-                            setParent={setParent}
-                            courseId={courseId}
-                            cardId={cardId}
-                            clientComments={clientComments}
-                            setClientComments={setClientComments}
-                            comments={clientComments}
-                            handleDelete={handleDelete}
-                        />
-                    ))}
-                </div>
-                <Editor
-                    placeholder='Write a comment...'
-                    className='w-full bg-login-700 p-2 rounded-lg min-h-[15vh] max-h-[80vh] mb-2 overflow-auto noscroll'
-                    courseId=''
-                    value={content.split('\n')}
-                    customSaveLogic={true}
-                    hideSaveButton={true}
-                    save={() => {}}
-                    onChange={setContent}
-                />
-                <button className='h-8 bg-login-700 px-2 rounded-lg float-right cursor-pointer' onClick={sendComment}>
-                    Post comment
-                </button>
+        <section className='max-h-[40%] shrink-0 overflow-y-auto overscroll-contain rounded-2xl bg-login-900 p-4'>
+            <h1 className='text-xl mb-2'>Comments ({comments.length})</h1>
+            <div className='w-full'>
+                {clientComments.map((comment) => (
+                    <Comment
+                        key={comment.id}
+                        comment={comment}
+                        vote={vote}
+                        parent={parent}
+                        setParent={setParent}
+                        courseId={courseId}
+                        cardId={cardId}
+                        clientComments={clientComments}
+                        setClientComments={setClientComments}
+                        comments={clientComments}
+                        handleDelete={handleDelete}
+                    />
+                ))}
             </div>
-            {/* not sure what to use this space for */}
-            <div className='col-span-2' />
-        </div>
+            <Editor
+                placeholder='Write a comment...'
+                className='w-full bg-login-700 p-2 rounded-lg min-h-20 mb-2 noscroll'
+                courseId=''
+                value={content.split('\n')}
+                customSaveLogic={true}
+                hideSaveButton={true}
+                save={() => {}}
+                onChange={setContent}
+            />
+            <button className='h-8 bg-login-700 px-2 rounded-lg float-right cursor-pointer' onClick={sendComment}>
+                Post comment
+            </button>
+        </section>
     )
 }

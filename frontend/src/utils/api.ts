@@ -74,5 +74,5 @@ export async function getScoreboard(limit: number, versions: string[]): Promise<
 
 // Exam Grades
 export async function getGrades(course: string): Promise<Grades | ErrorResponse> {
-    return await getWrapper({ path: `/grades/${course}` })
+    return await getWrapper({ path: `/grades/${encodeURIComponent(course)}` })
 }

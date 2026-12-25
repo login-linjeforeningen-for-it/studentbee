@@ -10,38 +10,36 @@ type GradesProps = {
     grades: Record<number, GradeProp>
 }
 
+const letters = ['F', 'E', 'D', 'C', 'B', 'A']
+
+function summarize(grades: GradeProp) {
+    const { A = 0, B = 0, C = 0, D = 0, E = 0, F = 0, G = 0, H = 0 } = grades
+    const graded = A + B + C + D + E + F
+    const binary = G + H
+    const total = graded + binary
+    return {
+        graded,
+        binary,
+        failureRate: total ? ((F + H) / total) * 100 : null,
+        average: graded ? (A * 5 + B * 4 + C * 3 + D * 2 + E) / graded : null
+    }
+}
+
+function ChartHeader({ title, value }: { title: string; value: string | number }) {
+    return (
+        <h3 className='mb-1 flex shrink-0 items-center justify-between gap-2 px-1 text-login-100'>
+            <span className='text-[10px] font-semibold uppercase tracking-wider'>{title}</span>
+            <span className='text-xs font-medium tabular-nums'>{value}</span>
+        </h3>
+    )
+}
+
 export default function GradeChart({ grades, years, selectedYear }: GradesProps) {
     const currentGrades = grades[selectedYear]
-    const totalCandidatesAlp =
-        (currentGrades.A || 0) +
-        (currentGrades.B || 0) +
-        (currentGrades.C || 0) +
-        (currentGrades.D || 0) +
-        (currentGrades.E || 0) +
-        (currentGrades.F || 0)
-    const totalCandidatesBin = (currentGrades.G || 0) + (currentGrades.H || 0)
-
+    const { graded, binary, failureRate, average } = summarize(currentGrades)
     const sortedYears = [...years].reverse()
-    const failRatioData = sortedYears.map((year) => {
-        const g = grades[year]
-        const totalAlp = (g.A || 0) + (g.B || 0) + (g.C || 0) + (g.D || 0) + (g.E || 0) + (g.F || 0)
-        const totalBin = (g.G || 0) + (g.H || 0)
-
-        if (totalAlp > 0) return ((g.F || 0) / totalAlp) * 100
-        if (totalBin > 0) return ((g.H || 0) / totalBin) * 100
-        return null
-    })
-
-    const avgGradeData = sortedYears.map((year) => {
-        const g = grades[year]
-        const totalAlp = (g.A || 0) + (g.B || 0) + (g.C || 0) + (g.D || 0) + (g.E || 0) + (g.F || 0)
-
-        if (totalAlp > 0) {
-            const sum = (g.A || 0) * 5 + (g.B || 0) * 4 + (g.C || 0) * 3 + (g.D || 0) * 2 + (g.E || 0) * 1 + (g.F || 0) * 0
-            return sum / totalAlp
-        }
-        return null
-    })
+    const annual = sortedYears.map((year) => summarize(grades[year]))
+    const gradeLabel = average === null ? 'N/A' : `${letters[Math.round(average)]} (${average.toFixed(2)}/5)`
 
     return (
         <div
@@ -51,16 +49,14 @@ export default function GradeChart({ grades, years, selectedYear }: GradesProps)
             {/* Bar Chart Section */}
             <div
                 className='w-full bg-login-900 p-2 rounded-lg border border-login-800 lg:col-span-2 flex
-                flex-col min-h-35 lg:min-h-0 lg:h-full'
+                flex-col min-h-40 lg:min-h-0 lg:h-full'
             >
-                <h3 className='text-login-100 text-[10px] font-semibold mb-1 text-center uppercase tracking-wider shrink-0'>
-                    Grade Distribution ({selectedYear})
-                </h3>
+                <ChartHeader title='Grade Distribution' value={selectedYear} />
                 <div className='grow min-h-0 w-full'>
-                    {totalCandidatesAlp > 0 ? (
-                        <BarChart data={getGradeData('alp', currentGrades)} total={totalCandidatesAlp} />
-                    ) : totalCandidatesBin > 0 ? (
-                        <BarChart data={getGradeData('bin', currentGrades)} total={totalCandidatesBin} />
+                    {graded > 0 ? (
+                        <BarChart data={getGradeData('alp', currentGrades)} total={graded} />
+                    ) : binary > 0 ? (
+                        <BarChart data={getGradeData('bin', currentGrades)} total={binary} />
                     ) : (
                         <div className='w-full h-full flex items-center justify-center text-login-200 text-xs'>No data for this year</div>
                     )}
@@ -68,13 +64,11 @@ export default function GradeChart({ grades, years, selectedYear }: GradesProps)
             </div>
 
             {/* Line Charts Section */}
-            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-[120px] lg:min-h-0 lg:h-full'>
-                <h3 className='text-login-100 text-[10px] font-semibold mb-1 text-center uppercase tracking-wider shrink-0'>
-                    Fail Percentage
-                </h3>
+            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-36 lg:min-h-0 lg:h-full'>
+                <ChartHeader title='Fail Percentage' value={failureRate === null ? 'N/A' : `${failureRate.toFixed(1)}%`} />
                 <div className='grow min-h-0'>
                     <LineChart
-                        data={failRatioData}
+                        data={annual.map((item) => item.failureRate)}
                         labels={sortedYears}
                         selectedYear={selectedYear}
                         color='#F87171'
@@ -83,18 +77,15 @@ export default function GradeChart({ grades, years, selectedYear }: GradesProps)
                 </div>
             </div>
 
-            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-[120px] lg:min-h-0 lg:h-full'>
-                <h3 className='text-login-100 text-[10px] font-semibold mb-1 text-center uppercase tracking-wider shrink-0'>
-                    Average Grade
-                </h3>
+            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-36 lg:min-h-0 lg:h-full'>
+                <ChartHeader title='Average Grade' value={gradeLabel} />
                 <div className='grow min-h-0'>
                     <LineChart
-                        data={avgGradeData}
+                        data={annual.map((item) => item.average)}
                         labels={sortedYears}
                         selectedYear={selectedYear}
                         color='#FDBA74'
                         formatY={(val) => {
-                            const letters = ['F', 'E', 'D', 'C', 'B', 'A']
                             return letters[Math.round(val)] || ''
                         }}
                         min={0}
@@ -233,6 +224,7 @@ function LineChart({
 
     const getX = (index: number) => {
         if (width === 0) return 0
+        if (labels.length === 1) return width / 2
         return padding.left + (index / (labels.length - 1)) * (width - padding.left - padding.right)
     }
 
@@ -272,9 +264,10 @@ function LineChart({
     }
 
     const pathD = getSmoothPath(points)
+    const ticks = max === 5 ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.25, 0.5, 0.75, 1]
 
     return (
-        <div ref={containerRef} className='w-full h-full min-h-[150px] relative'>
+        <div ref={containerRef} className='w-full h-full min-h-0 relative'>
             {width > 0 && height > 0 && (
                 <svg
                     viewBox={`0 0 ${width} ${height}`}
@@ -282,7 +275,7 @@ function LineChart({
                     preserveAspectRatio='none'
                 >
                     {/* Grid Lines */}
-                    {[0, 0.25, 0.5, 0.75, 1].map((t) => {
+                    {ticks.map((t) => {
                         const val = dataMin + t * range
                         const y = getY(val)
                         return (
@@ -296,7 +289,7 @@ function LineChart({
                                     strokeWidth='1'
                                     strokeDasharray='4 4'
                                 />
-                                <text x={padding.left - 5} y={y + 4} textAnchor='end' className='text-[10px] fill-login-200 font-mono'>
+                                <text x={padding.left - 12} y={y + 4} textAnchor='end' className='text-[10px] fill-login-200 font-mono'>
                                     {formatY(val)}
                                 </text>
                             </g>

@@ -218,8 +218,8 @@ export default function Cards({ id, current, course }: CardsProps) {
                     showAnswers={showAnswers}
                 />
             )}
-            {<Buttons animateAnswer={animateAnswer} navigate={navigate} flashColor={flashColor} />}
             {showComments && id && <Comments courseId={id} cardId={card.id} comments={comments} />}
+            <Buttons animateAnswer={animateAnswer} navigate={navigate} flashColor={flashColor} />
         </div>
     )
 }
