@@ -1,64 +1,23 @@
-import { getGrades } from '@utils/api'
-import Input from '@parent/src/components/grades/input'
-import ClientPage from './client'
+import { getCourses, getGrades } from '@utils/api'
+import { getGradeCatalog } from '@components/grades/catalog'
+import GradeBrowser from '@components/grades/input'
+import GradeResults from '@components/grades/results'
 import { PageContainer } from 'uibee/components'
 
-export default async function Grades({ params }: { params: Promise<{ slug: string[] | undefined }> }) {
+export default async function Grades({ params }: { params: Promise<{ slug?: string[] }> }) {
     const { slug } = await params
+    const course = slug?.[0]?.toUpperCase() ?? ''
+    const [courses, catalog, data] = await Promise.all([getCourses(), getGradeCatalog(), course ? getGrades(course) : null])
 
-    const course = slug && slug[0] ? slug[0] : ''
-
-    let error = null
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = (await getGrades(course)) as any
-    if (typeof data === 'string' && course.length) {
-        error = 'No grades found'
-    }
-
-    const availableYears = []
-    for (let i = 1; i < data.length; i++) {
-        if (availableYears.indexOf(data[i].Årstall) === -1) {
-            availableYears.push(data[i].Årstall)
-        }
-    }
-
-    const years = availableYears.reverse()
-    const selectedYear = availableYears[0]
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const transformedData = {} as any
-    for (let i = 0; i < availableYears.length; i++) {
-        const year = availableYears[i]
-        if (!transformedData[year]) {
-            transformedData[year] = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0, H: 0 }
-        }
-        for (let j = 0; j < data.length; j++) {
-            const item = data[j]
-            if (item.Årstall === year) {
-                const grade = item.Karakter
-                const totalCandidates = parseInt(item['Antall kandidater totalt'], 10)
-                if (transformedData[year][grade] !== undefined) {
-                    transformedData[year][grade] += totalCandidates
-                }
-            }
-        }
-    }
-
-    const grades = transformedData
-
+    const names = Object.fromEntries(Array.isArray(courses) ? courses.map((c) => [c.code.toUpperCase(), c.name]) : [])
+    const codes = [...new Set([...Object.keys(names), ...catalog])]
     return (
-        <PageContainer title='Grades' className='h-full'>
-            <div className='flex flex-col w-full overflow-hidden h-[calc(100%-var(--h-pageInfo))]'>
-                <div className='mb-2 shrink-0 flex'>
-                    <Input course={course} />
+        <PageContainer title='Grades' innerClassName='relative min-w-0 max-sm:[&>h1]:text-3xl'>
+            <GradeBrowser key={course} codes={codes} names={names} course={course}>
+                <div className='h-[calc(100dvh-16rem)] min-h-[35rem] lg:min-h-[26rem]'>
+                    <GradeResults data={data} />
                 </div>
-                <div className='grow w-full min-h-0'>
-                    {error && <p className='pt-8 text-center'>{error}</p>}
-
-                    {grades && selectedYear && years && <ClientPage grades={grades} years={years} defaultYear={selectedYear} />}
-                </div>
-            </div>
+            </GradeBrowser>
         </PageContainer>
     )
 }

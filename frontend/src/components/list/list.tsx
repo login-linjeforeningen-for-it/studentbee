@@ -1,3 +1,4 @@
+import FadingText from './fadingText'
 import Link from 'next/link'
 import config from '@config'
 import { getCourses } from '@utils/api'
@@ -29,13 +30,16 @@ export default async function SelectCourseList({ isEdit }: { isEdit?: boolean })
     }
 
     return (
-        <div className='relative h-full rounded-lg overflow-auto noscroll flex justify-center items-center'>
+        <div
+            className='relative flex h-[calc(100dvh-var(--h-navbar)-1rem)] items-center justify-center
+                overflow-clip [@media(max-height:650px)]:pb-12'
+        >
             <div
                 className='bg-login-100/10 backdrop-blur-md border border-login-100/20 rounded-2xl shadow-lg py-3 px-4 w-full
-                max-w-2xl text-center flex flex-col items-center gap-4 h-[calc(100vh-20rem)] xs:h-120'
+                max-w-2xl text-center flex flex-col items-center gap-4 h-[clamp(16rem,65dvh,30rem)] max-h-full xs:h-120'
             >
                 <h1 className='text-center font-semibold pt-2'>Select course</h1>
-                <div className='w-full min-h-0 flex-1 rounded-md px-2 overflow-auto noscroll'>
+                <div className='w-full min-h-0 flex-1 rounded-md px-2 overflow-y-auto overscroll-contain noscroll'>
                     <div className='grid grid-cols-[max-content_minmax(0,1fr)_max-content] gap-x-2 gap-y-1'>
                         {courses.map((course) => (
                             <Link
@@ -45,7 +49,7 @@ export default async function SelectCourseList({ isEdit }: { isEdit?: boolean })
                                 h-7 md:h-auto col-span-full grid grid-cols-subgrid items-center text-left'
                             >
                                 <span className='whitespace-nowrap border-r border-login-100/30 pr-2 text-login-100/80'>{course.code}</span>
-                                <span className='truncate'>{course.name}</span>
+                                <FadingText>{course.name}</FadingText>
                                 <span className='flex items-center justify-end gap-1 text-login-100/60'>
                                     {course.cardCount}
                                     <span className='sr-only'>{course.cardCount === 1 ? ' card' : ' cards'}</span>

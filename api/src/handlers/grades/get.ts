@@ -5,7 +5,8 @@ const { DBH_API } = config
 
 export default async function gradeHandler(req: FastifyRequest, res: FastifyReply): Promise<object | string> {
     const { course } = req.params as { course: string }
-    const courseId = `${course.toUpperCase()}-1`
+    const code = course.toUpperCase()
+    const courseId = /-[A-Z0-9]+$/.test(code) ? code : `${code}-1`
     const queryBody = {
         tabell_id: 308,
         api_versjon: 1,

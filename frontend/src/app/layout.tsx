@@ -16,7 +16,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     const theme = Cookies.get('theme')?.value || 'dark'
 
     return (
-        <html lang='en' className={`h-screen w-screen ${theme}`}>
+        <html lang='en' className={`h-dvh w-screen ${theme}`}>
             <body className='bg-login-800! grid grid-rows-[var(--h-navbar)_1fr] gap-0 w-full h-full noscroll'>
                 <nav className='fixed top-0 row-span-1 w-full h-(--h-navbar) z-100'>
                     <Topbar />

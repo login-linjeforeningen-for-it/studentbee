@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from 'react'
 import { Markdown } from '../editor/editor'
 import Alternatives from './alternatives'
+import CourseStats from '../grades/courseStats'
 import QuestionFooter from './questionFooter'
 
 type QuestionProps = {
@@ -30,6 +31,7 @@ export default function Question({
     card,
     cards,
     clientVote,
+    courseId,
     current,
     remainGreen,
     selected,
@@ -52,9 +54,9 @@ export default function Question({
             border-login-800/50`}
         >
             <div className='relative w-full min-h-0 flex-1 overflow-auto mb-2 noscroll flex flex-col gap-2'>
-                <div className='flex justify-between items-center w-full pb-4 border-b border-login-800/50'>
+                <div className='flex justify-between items-center gap-2 w-full pb-4 border-b border-login-800/50'>
                     <span
-                        className={`text-xs font-medium px-3 py-1 rounded-full border 
+                        className={`shrink-0 text-xs font-medium px-3 py-1 rounded-full border
                         ${
                             card.answers.length > 1
                                 ? 'bg-login-800 text-login-100 border-login-700'
@@ -63,9 +65,13 @@ export default function Question({
                     >
                         {card.answers.length > 1 ? 'Multiple Choice' : 'Question'}
                     </span>
-                    <h1 className='text-right text-login-400 font-mono text-xs tracking-wide'>
-                        {card.source} • <span className='text-login-200'>{(current || 0) + 1}</span> / {cards.length}
-                    </h1>
+                    <div className='flex min-w-0 items-center gap-2 font-mono text-xs tracking-wide text-login-400'>
+                        {card.source && <span className='truncate'>{card.source}</span>}
+                        <span className='shrink-0'>
+                            <span className='text-login-200'>{(current ?? 0) + 1}</span> / {cards.length}
+                        </span>
+                        <CourseStats course={courseId} />
+                    </div>
                 </div>
 
                 <div className='max-h-[45%] shrink-0 overflow-y-auto noscroll'>

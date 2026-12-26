@@ -26,8 +26,8 @@ export default async function Course(props: { params: Promise<{ id?: string[] }>
     const file = !('error' in course) ? await getFile(course.id, idArray[2] || 'root') : null
 
     return (
-        <div className='grid grid-cols-10 gap-2 w-full h-full max-h-full'>
-            <div className='hidden md:grid! rounded-lg col-span-3 sm:col-span-2 max-h-[calc((100vh-var(--h-navbar))-1rem)]'>
+        <div className='grid grid-cols-10 grid-rows-1 gap-2 w-full h-[calc(100dvh-var(--h-navbar)-1rem)]'>
+            <div className='hidden md:grid! rounded-lg col-span-3 sm:col-span-2 min-h-0'>
                 <CourseList />
             </div>
             <div className='col-span-full md:col-span-8 h-full overflow-auto grid place-items-center w-full gap-2'>

@@ -35,7 +35,7 @@ export default async function Topbar() {
                     className='flex h-16 items-center gap-2 pl-4 text-2xl hover:text-login min-[800px]:size-10
                         min-[800px]:justify-center min-[800px]:pl-0'
                 >
-                    <Icon size={21} aria-hidden />
+                    <Icon size={21} className='hidden min-[800px]:block!' aria-hidden />
                     <span className='min-[800px]:hidden'>{label}</span>
                 </Link>
             ))}
