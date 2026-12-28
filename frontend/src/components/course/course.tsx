@@ -168,8 +168,11 @@ function Page({ course, study, children }: { course: Course; study?: boolean; ch
 
     return (
         <CoursePage title={study ? `${courseTitle(course)} notes` : courseTitle(course)} back='/course' backText='All courses'>
-            <header className='mt-2 mb-6 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2'>
-                <h1 className='text-3xl text-balance md:text-4xl'>{courseTitle(course)}</h1>
+            <header className='mt-2 mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-2'>
+                <div>
+                    {courseTitle(course) !== course.code && <p className='text-login-text/70'>{course.code}</p>}
+                    <h1 className='text-3xl text-balance md:text-4xl'>{courseTitle(course)}</h1>
+                </div>
                 <div className='flex gap-5'>
                     {study ? (
                         course.cards.length > 0 &&
@@ -184,7 +187,7 @@ function Page({ course, study, children }: { course: Course; study?: boolean; ch
                         </Link>
                     )}
                     <CourseStats course={course} className={action} />
-                    <Link href={`/edit/${course.code}`} className={action}>
+                    <Link href={`/edit/${course.code}`} prefetch={false} className={action}>
                         Edit
                     </Link>
                 </div>

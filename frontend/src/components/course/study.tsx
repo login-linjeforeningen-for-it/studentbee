@@ -72,7 +72,9 @@ function Notes({ file }: { file: CourseFile }) {
                 <div className='max-w-[75ch] pr-12 [&_h1.text-lg]:text-login-text/80'>
                     {content.trim() ? <Markdown>{content}</Markdown> : <p className='text-login-text/70'>There are no notes here yet.</p>}
                 </div>
-                <Button text='Edit notes' variant='secondary' icon={<Pencil />} className='mt-6' onClick={() => setEditing(true)} />
+                {document.body.dataset.loggedIn === 'true' && (
+                    <Button text='Edit notes' variant='secondary' icon={<Pencil />} className='mt-6' onClick={() => setEditing(true)} />
+                )}
             </>
         )
     }

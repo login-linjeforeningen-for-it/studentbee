@@ -27,7 +27,7 @@ export default function Progress({ id, current, cards, solved }: ProgressProps) 
             <nav
                 ref={list}
                 aria-label='Questions'
-                className='noscroll grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] lg:grid-cols-8 gap-1 overflow-y-auto lg:max-h-[calc(100dvh-14rem)]'
+                className='noscroll grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-1 lg:grid-cols-1 overflow-y-auto lg:max-h-[calc(100dvh-21rem)]'
             >
                 {cards.map((card, index) => {
                     const isSolved = solved.includes(card.question)
@@ -46,10 +46,11 @@ export default function Progress({ id, current, cards, solved }: ProgressProps) 
                             title={card.question}
                             aria-label={`Question ${index + 1}${isSolved ? ', solved' : ''}`}
                             aria-current={index === current ? 'page' : undefined}
-                            className={`grid h-10 lg:h-8 lg:text-xs place-items-center rounded-sm text-sm tabular-nums transition-colors
+                            className={`flex h-10 items-center justify-center gap-3 rounded-sm text-sm tabular-nums transition-colors lg:h-9 lg:justify-start lg:px-3
                                 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-login-text ${color}`}
                         >
-                            {index + 1}
+                            <span className='lg:w-5 lg:shrink-0 lg:text-right'>{index + 1}</span>
+                            <span className='truncate font-normal max-lg:hidden'>{card.question.replace(/\*\*|`/g, '')}</span>
                         </Link>
                     )
                 })}
