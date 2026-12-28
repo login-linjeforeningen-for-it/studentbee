@@ -16,7 +16,6 @@ const config = {
     authPath: {
         login: '/api/auth/login',
         callback: '/api/auth/callback',
-        token: '/api/auth/token',
         logout: '/api/auth/logout',
     },
     authentik: {

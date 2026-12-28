@@ -9,7 +9,7 @@
         "next": "^16.5.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
-        "uibee": "^3.4.1",
+        "uibee": "^4.0.0",
         "utilbee": "^1.4.9",
       },
       "devDependencies": {
@@ -645,7 +645,7 @@
 
     "typescript-eslint": ["typescript-eslint@8.75.0", "", { "dependencies": { "@typescript-eslint/eslint-plugin": "8.75.0", "@typescript-eslint/parser": "8.75.0", "@typescript-eslint/typescript-estree": "8.75.0", "@typescript-eslint/utils": "8.75.0" }, "peerDependencies": { "eslint": "^8.57.0 || ^9.0.0 || ^10.0.0", "typescript": ">=4.8.4 <6.1.0" } }, "sha512-78XFXqlBBqxVTIeaGGx4bRah1MR7c+QOofHwMYbb7stqu81k1ZN05e9/jF6LocJO79iYbh8omJieVyybXbYmzQ=="],
 
-    "uibee": ["uibee@3.4.1", "", { "dependencies": { "lucide-react": "^1.94.0", "react-dom": "^19.3.1", "react-markdown": "^10.1.0", "rehype-highlight": "^7.0.2", "remark-gfm": "^4.0.1", "utilbee": "^1.4.9" }, "peerDependencies": { "next": "^16.2.9", "react": "^19.2.7" } }, "sha512-HdaUt7FVbgwo4e4pqNqL171yAr4F9LKjgNg7KUDmv94F55/EFblL+6VraEfvz1ZLnM28g7mKhprjmhtpfls/wA=="],
+    "uibee": ["uibee@4.0.0", "", { "dependencies": { "lucide-react": "^1.94.0", "react-dom": "^19.3.1", "react-markdown": "^10.1.0", "rehype-highlight": "^7.0.2", "remark-gfm": "^4.0.1", "utilbee": "^1.4.9" }, "peerDependencies": { "next": "^16.2.9", "react": "^19.2.7" } }, "sha512-Lo8af1rnHbRXlDXsJ0SQcSdwwDo5m6hRnDuLQzgmYyOlIlIV72CPLWX+M/BOEWqtKP9KfcwlQsRTbObpa1a5hA=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
 
@@ -702,7 +702,5 @@
     "next/postcss": ["postcss@8.5.23", "", { "dependencies": { "nanoid": "^3.3.16", "picocolors": "^1.1.1", "source-map-js": "^1.2.1" } }, "sha512-g50586zr4bZmwFiTlflMu8E0bDTb5I5gertgwAKmsdUlTQIhZtunzUlD1WSzwcVWPoAVpsrA6vlfCD7oXvRwgg=="],
 
     "parse-entities/@types/unist": ["@types/unist@2.0.11", "", {}, "sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA=="],
-
-    "uibee/lucide-react": ["lucide-react@1.94.0", "", { "peerDependencies": { "@types/react": "*", "react": "^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-24k8ZpNKUwjFWDVjNwywaE6Do7tWZNidqAk2oRWxvRd8u6xVOnmrcqUHpnwAJey76Kv3HHGZb0F/doLvuunJSQ=="],
   }
 }
