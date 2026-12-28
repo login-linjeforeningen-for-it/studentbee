@@ -1,26 +1,37 @@
-import { getCourseByCode } from '@utils/api'
-import PageClient from './pageClient'
+'use client'
 
-export default async function Page(props: { params: Promise<{ id: string }> }) {
-    const params = await props.params
-    const courseId = params.id.toUpperCase()
-    const course = await getCourseByCode(courseId)
+import { use } from 'react'
+import CourseEditor from '@components/editor/courseEditor'
+import CoursePage from '@components/shared/coursePage'
+import Page from '@components/shared/page'
+import { Loading, Message } from '@components/shared/status'
+import useRequest from '@hooks/useRequest'
+import { ApiError, getEditableCourse } from '@utils/api'
 
-    if (typeof course === 'string' || 'error' in course) {
+export default function EditCourse({ params }: { params: Promise<{ id: string }> }) {
+    const code = use(params).id.toUpperCase()
+    const { data, error } = useRequest(`edit-${code}`, () => getEditableCourse(code))
+
+    if (data) {
+        return <CourseEditor course={data} />
+    }
+
+    if (error) {
+        const missing = error instanceof ApiError && error.status === 404
+
         return (
-            <div className='w-full h-full flex items-center justify-center'>
-                <div
-                    className={`
-                    bg-login-100/10 backdrop-blur-md border border-login-100/20
-                    rounded-2xl shadow-lg p-4 sm:p-8 w-full max-w-md text-center
-                    flex flex-col items-center gap-4
-                `}
-                >
-                    <h1>Course not found.</h1>
-                </div>
-            </div>
+            <Page title={missing ? 'Course not found' : 'Edit course'}>
+                <Message>
+                    {missing ? `There is no course with the code ${code}.` : 'Could not load this course. Try again in a moment.'}
+                </Message>
+            </Page>
         )
     }
 
-    return <PageClient course={course} id={courseId} />
+    return (
+        <CoursePage title={`Edit ${code}`} back={`/course/${code}`} backText='Back to course'>
+            <div className='mt-2 mb-6 h-12' />
+            <Loading className='h-[34rem]' />
+        </CoursePage>
+    )
 }

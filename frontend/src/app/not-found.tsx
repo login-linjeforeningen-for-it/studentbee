@@ -1,17 +1,13 @@
-'use client'
-import Line from '../components/line/line'
+import Button from '@components/shared/button'
+import Page from '@components/shared/page'
 
-import type { JSX } from 'react'
-
-// Handles invalid pages
-export default function Custom404(): JSX.Element {
+export default function NotFound() {
     return (
-        <main className='grid place-items-center h-[92vh]'>
-            <div className='flex place-items-center'>
-                <h1 className='text-3xl'>404</h1>
-                <Line width={1} height={40} className='mx-2' />
-                <h1 className='text-3xl'>This page could not be found.</h1>
-            </div>
-        </main>
+        <Page title='Page not found'>
+            <section className='panel corner p-6 md:p-10'>
+                <p className='pr-16 text-2xl'>There is no page or course at this address.</p>
+                <Button text='All courses' path='/course' className='mt-6 px-6!' />
+            </section>
+        </Page>
     )
 }

@@ -1,4 +1,4 @@
-import type { FastifyReply, FastifyRequest } from 'fastify'
+import type { FastifyRequest } from 'fastify'
 import config from '#constants'
 
 const { USERINFO_URL } = config
@@ -11,9 +11,10 @@ type CheckTokenResponse = {
         email: string
     }
     error?: string
+    status?: number
 }
 
-export default async function checkToken(req: FastifyRequest, res: FastifyReply): Promise<CheckTokenResponse> {
+export default async function checkToken(req: FastifyRequest): Promise<CheckTokenResponse> {
     const authHeader = req.headers['authorization']
 
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -29,7 +30,8 @@ export default async function checkToken(req: FastifyRequest, res: FastifyReply)
         const userInfoRes = await fetch(USERINFO_URL, {
             headers: {
                 Authorization: `Bearer ${token}`
-            }
+            },
+            signal: AbortSignal.timeout(5000)
         })
 
         if (!userInfoRes.ok) {
@@ -46,10 +48,11 @@ export default async function checkToken(req: FastifyRequest, res: FastifyReply)
             userInfo: userInfo
         }
     } catch (err) {
-        res.log.error(err)
-        return res.status(500).send({
+        req.log.error(err)
+        return {
             valid: false,
-            error: 'Internal server error'
-        })
+            error: 'Internal server error',
+            status: 500
+        }
     }
 }

@@ -2,127 +2,108 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-type GradeProp = Record<string, number>
+type Grades = Record<string, number>
 
-type GradesProps = {
-    selectedYear: number
-    years: number[]
-    grades: Record<number, GradeProp>
+type GradeChartProps = {
+    selectedYear: string
+    grades: Record<string, Grades>
 }
 
-const letters = ['F', 'E', 'D', 'C', 'B', 'A']
-
-function summarize(grades: GradeProp) {
-    const { A = 0, B = 0, C = 0, D = 0, E = 0, F = 0, G = 0, H = 0 } = grades
-    const graded = A + B + C + D + E + F
-    const binary = G + H
-    const total = graded + binary
-    return {
-        graded,
-        binary,
-        failureRate: total ? ((F + H) / total) * 100 : null,
-        average: graded ? (A * 5 + B * 4 + C * 3 + D * 2 + E) / graded : null
-    }
+function count(grades: Grades, labels: string) {
+    return [...labels].reduce((sum, label) => sum + grades[label], 0)
 }
 
-function ChartHeader({ title, value }: { title: string; value: string | number }) {
-    return (
-        <h3 className='mb-1 flex shrink-0 items-center justify-between gap-2 px-1 text-login-100'>
-            <span className='text-[10px] font-semibold uppercase tracking-wider'>{title}</span>
-            <span className='text-xs font-medium tabular-nums'>{value}</span>
-        </h3>
-    )
+function failRatio(grades: Grades) {
+    const total = count(grades, 'ABCDEFGH')
+
+    return total ? (count(grades, 'FH') / total) * 100 : null
 }
 
-export default function GradeChart({ grades, years, selectedYear }: GradesProps) {
-    const currentGrades = grades[selectedYear]
-    const { graded, binary, failureRate, average } = summarize(currentGrades)
-    const sortedYears = [...years].reverse()
-    const annual = sortedYears.map((year) => summarize(grades[year]))
-    const gradeLabel = average === null ? 'N/A' : `${letters[Math.round(average)]} (${average.toFixed(2)}/5)`
+function average(grades: Grades) {
+    const letters = count(grades, 'ABCDEF')
+
+    return letters ? [...'FEDCBA'].reduce((sum, label, points) => sum + grades[label] * points, 0) / letters : null
+}
+
+export default function GradeChart({ grades, selectedYear }: GradeChartProps) {
+    const years = Object.keys(grades)
+    const current = grades[selectedYear]
+    const letters = count(current, 'ABCDEF')
+    const passFail = count(current, 'GH')
+    const failed = failRatio(current)
+    const mean = average(current)
 
     return (
-        <div
-            className='grid grid-cols-1 lg:grid-cols-2 lg:grid-rows-[1.5fr_1fr] gap-2 w-full
-            h-full overflow-y-auto lg:overflow-hidden p-1'
-        >
-            {/* Bar Chart Section */}
-            <div
-                className='w-full bg-login-900 p-2 rounded-lg border border-login-800 lg:col-span-2 flex
-                flex-col min-h-40 lg:min-h-0 lg:h-full'
-            >
-                <ChartHeader title='Grade Distribution' value={selectedYear} />
-                <div className='grow min-h-0 w-full'>
-                    {graded > 0 ? (
-                        <BarChart data={getGradeData('alp', currentGrades)} total={graded} />
-                    ) : binary > 0 ? (
-                        <BarChart data={getGradeData('bin', currentGrades)} total={binary} />
+        <div className='grid gap-2 lg:grid-cols-2'>
+            <section className='panel p-6 md:p-8 lg:col-span-2'>
+                <h2 className='mb-6 text-2xl'>Grades in {selectedYear}</h2>
+                <div className='h-72'>
+                    {letters > 0 ? (
+                        <BarChart data={getGradeData('alp', current)} total={letters} />
+                    ) : passFail > 0 ? (
+                        <BarChart data={getGradeData('bin', current)} total={passFail} />
                     ) : (
-                        <div className='w-full h-full flex items-center justify-center text-login-200 text-xs'>No data for this year</div>
+                        <p className='text-sm text-login-text/70'>No grades for this year.</p>
                     )}
                 </div>
-            </div>
+            </section>
 
-            {/* Line Charts Section */}
-            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-36 lg:min-h-0 lg:h-full'>
-                <ChartHeader title='Fail Percentage' value={failureRate === null ? 'N/A' : `${failureRate.toFixed(1)}%`} />
-                <div className='grow min-h-0'>
+            <section className='panel p-6 md:p-8'>
+                <h2 className='mb-4 flex items-baseline justify-between gap-4 text-2xl'>
+                    Failed
+                    {failed !== null && <span className='tabular-nums'>{failed.toFixed(1)}%</span>}
+                </h2>
+                <div className='h-52'>
                     <LineChart
-                        data={annual.map((item) => item.failureRate)}
-                        labels={sortedYears}
+                        data={years.map((year) => failRatio(grades[year]))}
+                        labels={years}
                         selectedYear={selectedYear}
                         color='#F87171'
                         formatY={(val) => `${Math.round(val)}%`}
+                        ticks={[0, 25, 50, 75, 100]}
                     />
                 </div>
-            </div>
+            </section>
 
-            <div className='w-full bg-login-900 p-2 rounded-lg border border-login-800 flex flex-col min-h-36 lg:min-h-0 lg:h-full'>
-                <ChartHeader title='Average Grade' value={gradeLabel} />
-                <div className='grow min-h-0'>
-                    <LineChart
-                        data={annual.map((item) => item.average)}
-                        labels={sortedYears}
-                        selectedYear={selectedYear}
-                        color='#FDBA74'
-                        formatY={(val) => {
-                            return letters[Math.round(val)] || ''
-                        }}
-                        min={0}
-                        max={5}
-                    />
-                </div>
-            </div>
+            {mean !== null && (
+                <section className='panel p-6 md:p-8'>
+                    <h2 className='mb-4 flex items-baseline justify-between gap-4 text-2xl'>
+                        Average grade
+                        <span className='tabular-nums'>
+                            {'FEDCBA'[Math.round(mean)]} <span className='text-base text-login-text/70'>{mean.toFixed(1)} of 5</span>
+                        </span>
+                    </h2>
+                    <div className='h-52'>
+                        <LineChart
+                            data={years.map((year) => average(grades[year]))}
+                            labels={years}
+                            selectedYear={selectedYear}
+                            color='var(--color-login)'
+                            formatY={(val) => 'FEDCBA'[val]}
+                            ticks={[0, 1, 2, 3, 4, 5]}
+                        />
+                    </div>
+                </section>
+            )}
         </div>
     )
 }
 
-function getGradeData(type: 'alp' | 'bin', currentGrades: GradeProp) {
-    const colors = {
-        A: '#2F6F3A',
-        B: '#567A1E',
-        C: '#A9730D',
-        D: '#B85E2E',
-        E: '#B0463C',
-        F: '#7A1E1E',
-        G: '#2F6F3A',
-        H: '#7A1E1E'
-    } as Record<string, string>
+function getGradeData(type: 'alp' | 'bin', current: Grades) {
+    const pass = 'var(--color-login)'
+    const fail = '#F87171'
 
     if (type === 'alp') {
-        return [
-            { label: 'A', value: currentGrades.A || 0, color: colors.A },
-            { label: 'B', value: currentGrades.B || 0, color: colors.B },
-            { label: 'C', value: currentGrades.C || 0, color: colors.C },
-            { label: 'D', value: currentGrades.D || 0, color: colors.D },
-            { label: 'E', value: currentGrades.E || 0, color: colors.E },
-            { label: 'F', value: currentGrades.F || 0, color: colors.F }
-        ]
+        return ['A', 'B', 'C', 'D', 'E', 'F'].map((label) => ({
+            label,
+            value: current[label],
+            color: label === 'F' ? fail : pass
+        }))
     }
 
     return [
-        { label: 'Pass', value: currentGrades.G || 0, color: colors.G },
-        { label: 'Fail', value: currentGrades.H || 0, color: colors.H }
+        { label: 'Pass', value: current.G, color: pass },
+        { label: 'Fail', value: current.H, color: fail }
     ]
 }
 
@@ -130,7 +111,7 @@ function BarChart({ data, total }: { data: { label: string; value: number; color
     const maxVal = Math.max(...data.map((d) => d.value))
 
     return (
-        <div className='w-full h-full flex items-end justify-between gap-2 px-2'>
+        <div className='w-full h-full flex items-end justify-between'>
             {data.map((d, i) => {
                 const percentage = total > 0 ? (d.value / total) * 100 : 0
                 const heightPct = maxVal > 0 ? (d.value / maxVal) * 100 : 0
@@ -138,31 +119,22 @@ function BarChart({ data, total }: { data: { label: string; value: number; color
                 return (
                     <div key={i} className='flex flex-col items-center h-full flex-1 group relative'>
                         {/* Bar Container */}
-                        <div className='w-full grow flex items-end justify-center relative'>
-                            {/* Tooltip */}
+                        <div className='w-full grow flex items-end justify-center px-1 sm:px-3'>
                             <div
-                                className='absolute bottom-full mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-login-800
-                                text-login-50 text-xs px-2 py-1 rounded pointer-events-none whitespace-nowrap border border-login-700 z-10'
-                            >
-                                {d.value} ({Math.round(percentage)}%)
-                            </div>
-
-                            <div
-                                className='w-full rounded-t-sm transition-all duration-500 ease-out hover:brightness-110'
+                                className='w-full max-w-24 rounded-t-sm transition-[height] duration-300 ease-out'
                                 style={{
                                     height: `${heightPct}%`,
                                     backgroundColor: d.color,
-                                    minHeight: d.value > 0 ? '4px' : '0',
-                                    boxShadow: 'inset 0 -6px 12px rgba(0,0,0,0.35)',
-                                    border: '1px solid rgba(255,255,255,0.04)'
+                                    minHeight: d.value > 0 ? '4px' : '0'
                                 }}
                             />
                         </div>
 
                         {/* Labels */}
-                        <div className='flex flex-col items-center justify-start pt-2'>
-                            <span className='text-xs font-bold text-login-100'>{d.label}</span>
-                            <span className='text-[10px] text-login-200'>{Math.round(percentage)}%</span>
+                        <div className='flex flex-col items-center border-t border-login-text/15 self-stretch pt-2'>
+                            <span className='text-lg font-semibold'>{d.label}</span>
+                            <span className='text-sm tabular-nums text-login-text/70 max-sm:text-xs'>{d.value}</span>
+                            <span className='text-sm tabular-nums text-login-text/70 max-sm:text-xs'>{Math.round(percentage)}%</span>
                         </div>
                     </div>
                 )
@@ -177,16 +149,14 @@ function LineChart({
     selectedYear,
     color,
     formatY,
-    min,
-    max
+    ticks
 }: {
     data: (number | null)[]
-    labels: number[]
-    selectedYear: number
+    labels: string[]
+    selectedYear: string
     color: string
     formatY: (val: number) => string
-    min?: number
-    max?: number
+    ticks: number[]
 }) {
     const containerRef = useRef<HTMLDivElement>(null)
     const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
@@ -217,15 +187,13 @@ function LineChart({
     const { width, height } = dimensions
     const padding = { top: 20, right: 20, bottom: 30, left: 40 }
 
-    const validData = data.filter((d) => d !== null) as number[]
-    const dataMin = min !== undefined ? min : Math.min(...validData, 0)
-    const dataMax = max !== undefined ? max : Math.max(...validData, 100)
-    const range = dataMax - dataMin || 1
+    const dataMin = ticks[0]
+    const range = ticks[ticks.length - 1] - dataMin
 
     const getX = (index: number) => {
         if (width === 0) return 0
-        if (labels.length === 1) return width / 2
-        return padding.left + (index / (labels.length - 1)) * (width - padding.left - padding.right)
+        const position = labels.length === 1 ? 0.5 : index / (labels.length - 1)
+        return padding.left + position * (width - padding.left - padding.right)
     }
 
     const getY = (val: number) => {
@@ -264,10 +232,9 @@ function LineChart({
     }
 
     const pathD = getSmoothPath(points)
-    const ticks = max === 5 ? [0, 0.2, 0.4, 0.6, 0.8, 1] : [0, 0.25, 0.5, 0.75, 1]
 
     return (
-        <div ref={containerRef} className='w-full h-full min-h-0 relative'>
+        <div ref={containerRef} className='w-full h-full relative'>
             {width > 0 && height > 0 && (
                 <svg
                     viewBox={`0 0 ${width} ${height}`}
@@ -275,21 +242,12 @@ function LineChart({
                     preserveAspectRatio='none'
                 >
                     {/* Grid Lines */}
-                    {ticks.map((t) => {
-                        const val = dataMin + t * range
+                    {ticks.map((val) => {
                         const y = getY(val)
                         return (
-                            <g key={t}>
-                                <line
-                                    x1={padding.left}
-                                    y1={y}
-                                    x2={width - padding.right}
-                                    y2={y}
-                                    stroke={'#2b2b2b'}
-                                    strokeWidth='1'
-                                    strokeDasharray='4 4'
-                                />
-                                <text x={padding.left - 12} y={y + 4} textAnchor='end' className='text-[10px] fill-login-200 font-mono'>
+                            <g key={val}>
+                                <line x1={padding.left} y1={y} x2={width - padding.right} y2={y} className='stroke-login-text/15' />
+                                <text x={padding.left - 5} y={y + 4} textAnchor='end' className='text-xs fill-login-text/70 tabular-nums'>
                                     {formatY(val)}
                                 </text>
                             </g>
@@ -298,7 +256,7 @@ function LineChart({
 
                     {labels.map((year, i) => {
                         const step = Math.ceil(labels.length / 5)
-                        if (i % step !== 0 && i !== labels.length - 1) return null
+                        if ((labels.length - 1 - i) % step !== 0) return null
 
                         return (
                             <text
@@ -306,7 +264,7 @@ function LineChart({
                                 x={getX(i)}
                                 y={height - 5}
                                 textAnchor='middle'
-                                className='text-[10px] fill-login-200 font-mono'
+                                className='text-xs fill-login-text/70 tabular-nums'
                             >
                                 {year}
                             </text>
@@ -314,7 +272,7 @@ function LineChart({
                     })}
 
                     {/* The Line */}
-                    <path d={pathD} fill='none' stroke={color} strokeWidth='4' strokeLinecap='round' strokeLinejoin='round' />
+                    <path d={pathD} fill='none' stroke={color} strokeWidth='2.5' strokeLinecap='round' strokeLinejoin='round' />
 
                     {/* Data Points */}
                     {data.map((val, i) => {
@@ -326,7 +284,7 @@ function LineChart({
                                 cx={getX(i)}
                                 cy={getY(val)}
                                 r={isSelected ? 6 : 3}
-                                fill={isSelected ? color : '#181818'}
+                                fill={isSelected ? color : 'var(--color-login-800)'}
                                 stroke={color}
                                 strokeWidth='2'
                                 className='transition-all duration-300'

@@ -1,60 +1,70 @@
-import { cookies } from 'next/headers'
-import { getUser, deleteUser } from '@utils/api'
+'use client'
+
+import { useState } from 'react'
+import config from '@config'
+import Button from '@components/shared/button'
+import ConfirmDialog from '@components/shared/confirmDialog'
+import Page from '@components/shared/page'
+import { Loading, Message } from '@components/shared/status'
+import useRequest from '@hooks/useRequest'
+import { deleteUser, getUser } from '@utils/api'
 import { humanizeTime } from '@utils/time'
-import { redirect } from 'next/navigation'
-import { PageContainer } from 'uibee/components'
 
-async function deleteUserAction() {
-    'use server'
-    const result = await deleteUser()
-    if ('error' in result) {
-        throw new Error(result.error)
-    } else {
-        const session = await cookies()
-        for (const name of ['access_token', 'user_id', 'user_name', 'user_nickname', 'user_email', 'user_groups']) {
-            session.delete(name)
-        }
-        redirect('/login')
+export default function Profile() {
+    const { data: user, error } = useRequest('user', getUser)
+    const [confirming, setConfirming] = useState(false)
+
+    if (!user) {
+        return (
+            <Page title='Profile'>
+                {error ? <Message>Could not load your profile. Try logging in again.</Message> : <Loading className='h-[26rem]' />}
+            </Page>
+        )
     }
-}
 
-export default async function Profile() {
-    const user = await getUser()
-
-    if ('error' in user) {
-        return <h1 className='text-xl'>Unable to find profile.</h1>
-    }
+    const details = [
+        ['Score', user.score, 'text-4xl md:text-5xl'],
+        ['Time studied', humanizeTime(user.time), 'text-4xl md:text-5xl'],
+        ['Email', user.email, 'text-lg'],
+        ['Member since', user.createdAt ? new Date(user.createdAt).toLocaleDateString('nb-NO') : 'Unknown', 'text-lg']
+    ]
 
     return (
-        <PageContainer title='Profile'>
-            <h1 className='text-2xl mb-4'>Good afternoon, {user.name}!</h1>
-            <div className='space-y-2'>
-                <div className='grid grid-cols-[auto_1fr] gap-4'>
-                    <span className='text-xl font-semibold'>Email: </span>
-                    <span className='text-xl'>{user.email}</span>
+        <Page title={user.name} tab='Profile'>
+            <section className='panel corner p-6 md:p-10'>
+                <dl className='grid gap-x-10 gap-y-8 pr-12 sm:grid-cols-2 md:gap-y-10'>
+                    {details.map(([label, value, size]) => (
+                        <div key={label} className='min-w-0'>
+                            <dt className='text-login-text/70'>{label}</dt>
+                            <dd className={`mt-1 truncate tabular-nums ${size}`}>{value}</dd>
+                        </div>
+                    ))}
+                </dl>
+                <div className='mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-login-text/15 pt-6'>
+                    <div>
+                        <h2>Delete account</h2>
+                        <p className='text-login-text/70'>This removes your account and cannot be undone.</p>
+                    </div>
+                    <Button
+                        text='Delete account'
+                        variant='secondary'
+                        className='text-red-300! light:text-red-700!'
+                        onClick={() => setConfirming(true)}
+                    />
                 </div>
-                <div className='grid grid-cols-[auto_1fr] gap-4'>
-                    <span className='text-xl font-semibold'>Score: </span>
-                    <span className='text-xl'>{user.score}</span>
-                </div>
-                <div className='grid grid-cols-[auto_1fr] gap-4'>
-                    <span className='text-xl font-semibold'>Total Time: </span>
-                    <span className='text-xl'>{humanizeTime(user.time)}</span>
-                </div>
-                <div className='grid grid-cols-[auto_1fr] gap-4'>
-                    <span className='text-xl font-semibold'>Created At: </span>
-                    <span className='text-xl'>{user.createdAt ? new Date(user.createdAt).toLocaleString('nb-NO') : '—'}</span>
-                </div>
-                <div className='grid grid-cols-[auto_1fr] gap-4'>
-                    <span className='text-xl font-semibold'>Updated At: </span>
-                    <span className='text-xl'>{user.updatedAt ? new Date(user.updatedAt).toLocaleString('nb-NO') : '—'}</span>
-                </div>
-            </div>
-            <form action={deleteUserAction} className='mt-8'>
-                <button type='submit' className='bg-red-800 text-white px-4 py-2 rounded cursor-pointer'>
-                    Delete Account
-                </button>
-            </form>
-        </PageContainer>
+            </section>
+            {confirming && (
+                <ConfirmDialog
+                    title='Delete your account?'
+                    description='Your score and time studied are removed with it. This cannot be undone.'
+                    confirmText='Delete my account'
+                    onConfirm={async () => {
+                        await deleteUser()
+                        window.location.assign(config.authPath.logout)
+                    }}
+                    onClose={() => setConfirming(false)}
+                />
+            )}
+        </Page>
     )
 }

@@ -1,20 +1,25 @@
-type Progress = { cardId: number; answers: number[] } | { start: number; end: number }
-
-export async function recordProgress(data: Progress) {
-    const kind = 'cardId' in data ? 'score' : 'time'
-    for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt) await new Promise((resolve) => setTimeout(resolve, attempt * 1000))
-        try {
-            const response = await fetch(`/api/progress?kind=${kind}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...data, now: Math.floor(Date.now() / 1000) }),
-                keepalive: true
-            })
-            if (response.ok || response.status < 500) return
-        } catch {
-            // Both endpoints deduplicate retries if the response was lost.
-        }
+export function getSolved(course: string): string[] {
+    try {
+        const solved = JSON.parse(localStorage.getItem(`solved-${course}`) || '[]')
+        return Array.isArray(solved) ? solved : []
+    } catch {
+        return []
     }
-    console.warn('Could not sync study progress')
+}
+
+export function saveSolved(course: string, solved: string[]) {
+    try {
+        localStorage.setItem(`solved-${course}`, JSON.stringify(solved))
+        localStorage.setItem('last-course', course)
+    } catch {
+        return
+    }
+}
+
+export function getLastCourse() {
+    try {
+        return localStorage.getItem('last-course')
+    } catch {
+        return null
+    }
 }

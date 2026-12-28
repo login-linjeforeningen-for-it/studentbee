@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyPluginOptions } from 'fastify'
-import preHandler from '#utils/authMiddleware.ts'
+import preHandler, { optionalAuth } from '#utils/authMiddleware.ts'
 import getIndex from './handlers/index.ts'
 import ping from './handlers/health/get.ts'
 import version from './handlers/version/get.ts'
@@ -62,8 +62,8 @@ export default async function apiRoutes(fastify: FastifyInstance, _: FastifyPlug
 
     // course
     fastify.get('/courses', coursesHandler)
-    fastify.get('/course/:id', courseHandler)
-    fastify.get('/course/code/:code', courseHandler)
+    fastify.get('/course/:id', { preHandler: optionalAuth }, courseHandler)
+    fastify.get('/course/code/:code', { preHandler: optionalAuth }, courseHandler)
     fastify.get('/course/export', bulkExport)
     fastify.post('/course', { preHandler }, postCourse)
     fastify.post('/course/import', { preHandler }, bulkImport)
@@ -81,7 +81,7 @@ export default async function apiRoutes(fastify: FastifyInstance, _: FastifyPlug
     fastify.delete('/file/:id', { preHandler }, deleteFile)
 
     // comments
-    fastify.get('/comments/:cardId', commentsHandler)
+    fastify.get('/comments/:cardId', { preHandler: optionalAuth }, commentsHandler)
     fastify.post('/comment', { preHandler }, postComment)
     fastify.delete('/comment', { preHandler }, deleteComment)
 

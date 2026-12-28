@@ -1,5 +1,5 @@
-import SelectCourseList from '@parent/src/components/list/list'
+import CourseList from '@components/course/courseList'
 
-export default async function Page() {
-    return <SelectCourseList isEdit={true} />
+export default function Page() {
+    return <CourseList isEdit />
 }

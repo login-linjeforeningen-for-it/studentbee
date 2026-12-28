@@ -1,10 +1,9 @@
 @import 'tailwindcss';
-@config '../../tailwind.config.ts';
+@source '../../node_modules/uibee/dist';
+
+@custom-variant light (&:where(.light *));
 
 @theme {
-    --background: #0e0e0e;
-    --foreground: #ededed;
-
     --color-login: #fd8738;
     --color-login-950: #0e0e0e;
     --color-login-900: #121212;
@@ -17,15 +16,15 @@
     --color-login-200: #727272;
     --color-login-100: #b0b0b0;
     --color-login-50: #ededed;
+    --color-login-text: #ededed;
+    --text-color-login: var(--color-login);
 
     /* Responsive breakpoints */
-    --breakpoint-2xs: 320px;
-    --breakpoint-xs: 480px;
     --breakpoint-sm: 640px;
     --breakpoint-md: 768px;
+    --breakpoint-800px: 800px;
     --breakpoint-lg: 1024px;
     --breakpoint-xl: 1280px;
-    --breakpoint-2xl: 1400px;
 }
 
 @utility noscroll {
@@ -37,85 +36,94 @@
 }
 
 :root {
-    --w-sidebar: 13rem;
     --h-navbar: 3.5rem;
-    --h-pageInfo: 5rem;
+    --panel: color-mix(in oklab, var(--color-login-text) 6%, var(--color-login-800));
     transition:
         background 0.4s,
         color 0.4s;
-}
-
-.dark {
-    --background: #0e0e0e;
-    --foreground: #ededed;
-
-    --color-login: #fd8738;
-    --color-login-950: #0e0e0e;
-    --color-login-900: #121212;
-    --color-login-800: #181818;
-    --color-login-700: #1a1a1a;
-    --color-login-600: #212121;
-    --color-login-500: #323232;
-    --color-login-400: #424242;
-    --color-login-300: #5e5e5e;
-    --color-login-200: #6b6b6b;
-    --color-login-100: #b0b0b0;
-    --color-login-50: #ededed;
-}
-
-.light {
-    --background: #ededed;
-    --foreground: #0e0e0e;
-
-    --color-login: #fd8738;
-    --color-login-950: #bebebe;
-    --color-login-900: #c0c0c0;
-    --color-login-800: #cfcfcf;
-    --color-login-700: #d9d9d9;
-    --color-login-600: #e3e3e3;
-    --color-login-500: #ebebeb;
-    --color-login-400: #f3f3f3;
-    --color-login-300: #f7f7f7;
-    --color-login-200: #fafafa;
-    --color-login-100: #fcfcfc;
-    --color-login-50: #ffffff;
 }
 
 body {
     color: var(--foreground);
-    font-family: Arial, Helvetica, sans-serif;
     transition:
         background 0.4s,
         color 0.4s;
 }
 
-.link--corner-hover {
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+@utility panel {
+    border-radius: 0.3rem;
+    background-color: var(--panel);
+}
+
+@utility field {
+    @apply w-full rounded-md bg-login-text/7 px-4 caret-login outline-login placeholder:text-login-text/60 focus-visible:outline-2;
+}
+
+@utility corner {
+    --corner: 3rem;
+    @variant md {
+        --corner: 4.5rem;
+    }
     position: relative;
+    border-top-right-radius: 0;
+
+    &::before,
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        pointer-events: none;
+        border-style: solid solid none none;
+    }
+
+    &::before {
+        width: var(--corner);
+        height: var(--corner);
+        border-width: calc(var(--corner) / 3);
+        border-color: var(--color-login-800);
+    }
+
+    &::after {
+        width: calc(var(--corner) * 5 / 6);
+        height: calc(var(--corner) * 5 / 6);
+        border-width: calc(var(--corner) / 6);
+        border-color: var(--color-login);
+    }
 }
 
-.link--corner-hover:after {
-    content: ' ';
-    position: absolute;
-    width: 0.8em;
-    height: 0.8em;
-    bottom: 0.4em;
-    right: 0.4em;
-    border-right: 0.2em solid transparent;
-    border-bottom: 0.2em solid transparent;
-    transition: 0.2s;
-}
+html.light {
+    --panel: #ffffff;
+    --color-login-950: #e4e4e4;
+    --color-login-900: #eeeeee;
+    --color-login-800: #f2f2f2;
+    --color-login-700: #ffffff;
+    --color-login-600: #ffffff;
+    --color-login-500: #dedede;
+    --color-login-400: #cccccc;
+    --color-login-300: #6b6b6b;
+    --color-login-200: #595959;
+    --color-login-100: #404040;
+    --color-login-50: #080808;
+    --color-login-text: #080808;
+    --text-color-login: #983c00;
 
-.link--corner-hover:hover::after {
-    border-color: var(--color-login);
-    right: 0.1rem;
-    bottom: 0.2rem;
-}
+    .heading::before {
+        border-color: #b8b8b8;
+    }
 
-@media (min-width: 800px) {
-    .student-nav > nav:first-of-type {
-        display: flex;
-        margin-left: auto;
-        align-items: center;
-        justify-content: flex-end;
+    .prose-custom {
+        --tw-prose-bold: var(--color-login-text);
+        --tw-prose-counters: var(--text-color-login);
     }
 }

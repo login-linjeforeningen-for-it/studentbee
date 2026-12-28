@@ -25,16 +25,7 @@ export default async function putUserScore(req: FastifyRequest, res: FastifyRepl
             WHERE id = $2 AND answers @> $3::int[] AND answers <@ $3::int[]
             ON CONFLICT (user_id, card_id) DO UPDATE
             SET earned_at = EXCLUDED.earned_at
-            WHERE (
-                SELECT CASE
-                    WHEN COUNT(*) = 0 THEN card_scores.earned_at <= statement_timestamp() - INTERVAL '5 minutes'
-                    ELSE COUNT(*) FILTER (WHERE other.earned_at > card_scores.earned_at) >= LEAST(3, COUNT(*))
-                END
-                FROM cards c
-                LEFT JOIN card_scores other ON other.card_id = c.id AND other.user_id = $1
-                WHERE c.course_id = (SELECT course_id FROM cards WHERE id = $2)
-                  AND c.id <> $2 AND cardinality(c.answers) > 0
-            )
+            WHERE card_scores.earned_at <= statement_timestamp() - INTERVAL '1 day'
             RETURNING user_id
         )
         UPDATE users SET score = score + 1, updated_at = NOW()

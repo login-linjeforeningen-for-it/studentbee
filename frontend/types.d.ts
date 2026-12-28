@@ -1,8 +1,7 @@
 declare module '*.css'
 declare module 'uibee/styles'
 
-// User
-type UserProps = {
+type User = {
     userId: string
     email: string
     name: string
@@ -12,19 +11,38 @@ type UserProps = {
     updatedAt: string
 }
 
-type Courses = {
-    id: string
+type ScoreBatch = {
+    version: string
+    rows: ScoreboardEntry[] | null
+}
+
+type ScoreboardEntry = {
+    rank: number
+    name: string
+    score: number
+    time: number
+}
+
+type CourseSummary = {
+    id: number
     name: string
     code: string
     cardCount: number
 }
 
-type PostCourse = {
+type Course = {
+    id: number
     code: string
     name: string
+    cards: Card[]
+    notes: string
+    learningBased: boolean
+    createdAt: string
+    createdBy: string
+    updatedAt: string
+    updatedBy: string
 }
 
-// Cards
 type Card = {
     id: number
     courseId: number
@@ -42,14 +60,12 @@ type Card = {
     updatedAt: string
 }
 
-// Comments
 type CardComment = {
     id: number
     cardId: number | null
     parentId: number | null
     username: string
     rating: number
-    username: string
     content: string
     createdAt: string
     updatedAt: string
@@ -57,134 +73,18 @@ type CardComment = {
     vote: boolean | null
 }
 
-// Scoreboard
-type ScoreBatch = {
-    version: string
-    rows: ScoreboardProps[] | null
-}
-
-type ScoreboardProps = {
-    rank: number
-    name: string
-    score: number
-    time: number
-}
-
-// Exam Grades
-type Status = {
-    status: {
-        tabell_id: number
-        api_versjon: number
-        leveransenr: number
-        leveringstid: string
-        antall: number
-        'antall linjer anonymisert': number
-        returkode: number
-        melding: string
-    }
-}
-
-type GradeDistribution = {
-    Institusjonskode: string
-    Institusjonsnavn: string
-    Årstall: string
-    Emnekode: string
-    Karakter: string
-    'Antall kandidater totalt': string
-    'Antall kandidater kvinner': string
-    'Antall kandidater menn': string
-}
-
-type Grades = (Status | GradeDistribution)[]
-
-type Course = {
-    id: number
-    code: string
-    name: string
-    cards: Card[]
-    notes: string
-    learningBased: boolean
-    createdAt: string
-    createdBy: string
-    updatedAt: string
-    updatedBy: string
-}
-
-type CourseAsList = {
-    id: string
-    cards: Card[]
-    count: number
-}
-
-type CardAsText = {
-    input: string
-}
-
-type User = {
-    // From Authentik
-    id: string
-    name: string
-    groups: string
-    username: string
-    token: string
-
-    // From database
-    time: number
-    score: number
-    solved: UserSolved[]
-}
-
-type UserPage = {
-    id: number
-    username: string
-    position: number
-    name: string
-    score: number
-    time: number
-    solved: UserSolved[]
-}
-
-type UserSolved = {
-    id: string
-    cards: number[]
-}
-
-type ScoreBoardUser = {
-    username: number
-    score: number
-    solved: number
-    name: string
-    time: number
-    seen: string
-}
-
-type Vote = {
-    username: string
-    vote: boolean
-}
-
-type Files = {
+type CourseFile = {
     id: number
     name: string
     content: string
-    files: Files[]
+    files: CourseFile[]
     parent?: string
 }
 
-type FileListProps = {
-    files: Files[]
-    path: string
-    courseId: number | null
-    inputRef: RefObject<HTMLInputElement | null>
-}
-
-type ClientVote = {
-    commentId: number
-    vote: boolean
-    isReply?: true
-}
-
-type CoursesListProps = {
-    courses: Courses[]
-    currentPath: string
-}
+type GradeRow =
+    | { status: object }
+    | {
+          Årstall: string
+          Karakter: string
+          'Antall kandidater totalt': string
+      }

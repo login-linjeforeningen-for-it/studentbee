@@ -49,8 +49,8 @@ export default async function gradeHandler(req: FastifyRequest, res: FastifyRepl
             throw Error(data.error)
         }
 
-        const grades = await response.json()
-        return res.send(grades)
+        const grades = await response.text()
+        return res.send(grades ? JSON.parse(grades) : [])
     } catch (error) {
         return res.status(500).send({ error: (error as Error).message })
     }

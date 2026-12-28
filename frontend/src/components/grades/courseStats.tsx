@@ -1,70 +1,42 @@
-'use client'
+import { useState } from 'react'
+import { X } from 'lucide-react'
+import Dialog from '@components/shared/dialog'
+import { courseTitle } from '@utils/course'
+import Grades from './grades'
 
-import { useRef, useState } from 'react'
-import { ChartColumn, X } from 'lucide-react'
-import { getGrades } from '@utils/api'
-import GradeResults from './results'
-
-export default function CourseStats({ course }: { course: string }) {
-    const dialog = useRef<HTMLDialogElement>(null)
-    const [data, setData] = useState<Awaited<ReturnType<typeof getGrades>> | null>(null)
-
-    async function open() {
-        dialog.current?.showModal()
-        dialog.current?.focus()
-        if (Array.isArray(data)) return
-        setData(null)
-        try {
-            setData(await getGrades(course))
-        } catch {
-            setData({ error: 'Could not load grades' })
-        }
-    }
+export default function CourseStats({ course, className }: { course: Course; className: string }) {
+    const [open, setOpen] = useState(false)
 
     return (
         <>
-            <button
-                type='button'
-                title='Exam statistics'
-                aria-label='Exam statistics'
-                aria-haspopup='dialog'
-                className='grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg
-                    text-login-100 hover:bg-login-700 hover:text-login'
-                onClick={open}
-            >
-                <ChartColumn size={18} aria-hidden />
+            <button type='button' aria-haspopup='dialog' className={`cursor-pointer ${className}`} onClick={() => setOpen(true)}>
+                Exam statistics
             </button>
-            <dialog
-                ref={dialog}
-                aria-labelledby='stats-title'
-                className='m-auto outline-none h-[min(88dvh,42rem)] w-[calc(100%-1.5rem)] max-w-4xl rounded-2xl
-                    border border-login-500 bg-login-800 font-sans text-base tracking-normal text-login-50
-                    shadow-2xl backdrop:bg-black/60 backdrop:backdrop-blur-sm'
-                onClick={(event) => {
-                    if (event.target === event.currentTarget) dialog.current?.close()
-                }}
-                onKeyDown={(event) => event.stopPropagation()}
-            >
-                <div className='flex h-full flex-col gap-3 p-3 sm:p-5'>
-                    <header className='flex items-center justify-between gap-2 pl-1'>
-                        <h2 id='stats-title' className='font-semibold'>
-                            {course} <span className='ml-1 text-sm font-normal text-login-100'>Exam statistics</span>
-                        </h2>
-                        <button
-                            type='button'
-                            aria-label='Close statistics'
-                            className='grid size-9 shrink-0 cursor-pointer place-items-center rounded-lg text-login-100
-                                outline-none hover:bg-login-600 focus-visible:ring-1 focus-visible:ring-login'
-                            onClick={() => dialog.current?.close()}
-                        >
-                            <X size={18} />
-                        </button>
-                    </header>
-                    <div className='min-h-0 flex-1'>
-                        <GradeResults data={data} />
+            {open && (
+                <Dialog
+                    title={`Exam statistics for ${courseTitle(course)}`}
+                    className='max-w-4xl bg-login-800'
+                    onClose={() => setOpen(false)}
+                >
+                    <div className='min-h-[40rem] p-3 md:p-6'>
+                        <header className='mb-4 flex items-start justify-between gap-4 pl-1'>
+                            <h2 className='pt-1.5 text-2xl text-balance'>
+                                {courseTitle(course)} <span className='text-login-text/60'>{course.code}</span>
+                            </h2>
+                            <button
+                                type='button'
+                                aria-label='Close exam statistics'
+                                className='grid size-11 shrink-0 cursor-pointer place-items-center rounded-md text-login-text/80 hover:bg-login-text/10
+                                    focus-visible:outline-2 focus-visible:outline-login'
+                                onClick={() => setOpen(false)}
+                            >
+                                <X size={20} />
+                            </button>
+                        </header>
+                        <Grades code={course.code} />
                     </div>
-                </div>
-            </dialog>
+                </Dialog>
+            )}
         </>
     )
 }

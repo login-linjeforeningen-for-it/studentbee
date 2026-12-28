@@ -13,6 +13,7 @@ export default async function putCourse(req: FastifyRequest, res: FastifyReply):
         help?: string | null
     }
     const { cards, notes } = (req.body as { cards: Card[]; notes: string }) ?? {}
+    let current = ''
 
     try {
         if (!id || !req.user?.id) {
@@ -74,6 +75,7 @@ export default async function putCourse(req: FastifyRequest, res: FastifyReply):
             const missing = new Set(existing.rows.map((row) => row.id))
 
             for (const { id: cardId, question, alternatives, answers, theme, source, help } of cards) {
+                current = question
                 const values = [question, alternatives, answers, theme ?? null, source ?? null, help ?? null, userId, id]
 
                 if (missing.delete(cardId)) {
@@ -126,6 +128,11 @@ export default async function putCourse(req: FastifyRequest, res: FastifyReply):
     } catch (error) {
         console.error(`Error occured while editing course ${id}`)
         console.log(`The input was { "cards": ${JSON.stringify(cards)}, "notes": ${notes} }`)
-        return res.status(500).send({ error: (error as Error).message })
+
+        if ((error as { constraint?: string }).constraint === 'cards_question_key') {
+            return res.status(409).send({ error: `This question already exists: "${current}"` })
+        }
+
+        return res.status(500).send({ error: 'Could not save the course.' })
     }
 }

@@ -1,5 +1,5 @@
-import SelectCourseList from '@components/list/list'
+import CourseList from '@components/course/courseList'
 
 export default function Page() {
-    return <SelectCourseList />
+    return <CourseList />
 }

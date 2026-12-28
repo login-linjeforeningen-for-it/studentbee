@@ -14,7 +14,7 @@
     "next": "^16.5.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "uibee": "^4.0.0",
+    "uibee": "^4.0.1",
     "utilbee": "^1.4.9"
   },
   "devDependencies": {

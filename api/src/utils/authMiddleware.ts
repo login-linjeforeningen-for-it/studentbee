@@ -19,9 +19,9 @@ type UpdateUserProps = {
 }
 
 export default async function authMiddleware(req: FastifyRequest, res: FastifyReply) {
-    const tokenResult = await checkToken(req, res)
+    const tokenResult = await checkToken(req)
     if (!tokenResult.valid || !tokenResult.userInfo) {
-        return res.status(401).send({ error: tokenResult.error })
+        return res.status(tokenResult.status ?? 401).send({ error: tokenResult.error })
     }
 
     req.user = {
@@ -35,6 +35,17 @@ export default async function authMiddleware(req: FastifyRequest, res: FastifyRe
         email: tokenResult.userInfo.email,
         name: tokenResult.userInfo.name
     })
+}
+
+export async function optionalAuth(req: FastifyRequest) {
+    if (!req.headers.authorization) {
+        return
+    }
+
+    const { valid, userInfo } = await checkToken(req)
+    if (valid && userInfo) {
+        req.user = { id: userInfo.sub, email: userInfo.email, name: userInfo.name }
+    }
 }
 
 async function userHandler({ id, email, name }: UpdateUserProps) {
